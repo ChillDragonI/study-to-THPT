@@ -208,7 +208,7 @@ html main #music#music{background:#121a2b;color:#eef2ff;border-color:#263149}
 </section>
 <section id="music">
   <h2>🎧 Phát Video YouTube / Lofi</h2>
-  <div class="vrow"><input id="vlink" placeholder="Dán link YouTube (VD: https://youtu.be/...)" aria-label="Link YouTube"><button id="vplay">Phát Video</button></div>
+  <div class="vrow"><input id="vlink" autocomplete="off" placeholder="Dán link YouTube (VD: https://youtu.be/...)" aria-label="Link YouTube"><button id="vplay">Phát Video</button></div>
   <div id="screen"><span>📺</span>Video sẽ hiển thị ở đây</div>
   <p id="vmsg"></p>
 </section>
@@ -343,9 +343,9 @@ function setTheme(mode){
 setTheme(load('theme','light'));
 $('theme').onclick=()=>{const mode=document.documentElement.dataset.theme==='dark'?'light':'dark';save('theme',mode);setTheme(mode)};
 
-const KEYS=['studyLog','studyTimer','tasks','examDate','theme','schedule','marks','subjects','studyLink'];
+const KEYS=['studyLog','studyTimer','tasks','examDate','theme','schedule','marks','subjects'];
 $('export').onclick=()=>{
-  const data={studyLog:log,studyTimer:t,tasks,examDate:$('examDate').value,theme:document.documentElement.dataset.theme,schedule:load('schedule',''),marks:load('marks',''),subjects:load('subjects',[]),studyLink:$('vlink').value};
+  const data={studyLog:log,studyTimer:t,tasks,examDate:$('examDate').value,theme:document.documentElement.dataset.theme,schedule:load('schedule',''),marks:load('marks',''),subjects:load('subjects',[])};
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
   a.download='sao-luu-hoc-tap-'+key(new Date())+'.json';
@@ -570,7 +570,7 @@ function videoUrl(text){
 function playVideo(){
   const link=$('vlink').value.trim(),url=videoUrl(link);
   if(!url){$('vmsg').textContent='Link chưa đúng. Hãy dán link YouTube bắt đầu bằng https://';return}
-  save('studyLink',link);
+  
   if(!/^https?:$/.test(location.protocol)||window.self!==window.top){
     $('vmsg').innerHTML='Mở trang từ máy thì YouTube không cho phát trong khung. <a target="_blank" rel="noopener">Bấm để mở video</a>.';
     $('vmsg').querySelector('a').href=link;return;
@@ -581,7 +581,7 @@ function playVideo(){
 }
 $('vplay').onclick=playVideo;
 $('vlink').onkeydown=e=>{if(e.key==='Enter')playVideo()};
-$('vlink').value=load('studyLink','');
+try{localStorage.removeItem('studyLink')}catch(e){}
 </script>
 </body>
 </html>
