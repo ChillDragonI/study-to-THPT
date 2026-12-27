@@ -126,6 +126,10 @@ main #schedule:has(.big){max-width:none}
 #tasks span{padding:0 4px;border-radius:4px}
 #inks[hidden]{display:none}
 #pomo[aria-pressed=true]{outline:3px solid var(--accent);font-weight:600}
+main #schedule,main #schedule:has(.big){max-width:none}
+#preview,#preview.big{max-height:none;width:100%;cursor:default}
+#board{width:100%}
+@media(min-width:800px){main #schedule,main #schedule:has(.draw){grid-column:1/-1;grid-row:5}}
 </style>
 </head>
 <body>
@@ -142,7 +146,7 @@ main #schedule:has(.big){max-width:none}
 </section>
 
 <section>
-  <div class="row"><button id="pomo" type="button" aria-pressed="false">🍅 Pomodoro 50/10</button></div>
+  <div class="row"><button id="pomo" type="button" aria-pressed="false">🍅 Pomodoro 50/10</button><button id="testRing" type="button">🔔 Thử chuông</button></div>
   <p class="mute" id="phase" style="text-align:center;margin:8px 0 0"></p>
   <div id="clock">00:00:00</div>
   <div class="row">
@@ -369,7 +373,7 @@ $('img').onchange=()=>{
 };
 $('removeImg').onclick=()=>{try{localStorage.removeItem('schedule')}catch(e){}dropMarks();showImg('');$('imgMsg').textContent=''};
 
-$('preview').onclick=()=>$('preview').classList.toggle('big');
+
 
 const cv=$('marks'),pen=cv.getContext('2d');
 let color='#ffe600',last=null;
@@ -418,10 +422,23 @@ $('penTask').onclick=()=>{
 
 var audio;
 function ringReady(){try{audio=audio||new AudioContext();audio.resume()}catch(e){}}
-function ring(){
+function ring(backToStudy){
   if(!audio)return;
-  [0,.4,.8].forEach(d=>{const o=audio.createOscillator(),g=audio.createGain(),at=audio.currentTime+d;
-    o.frequency.value=880;g.gain.value=.2;o.connect(g).connect(audio.destination);o.start(at);o.stop(at+.25)});
+  audio.resume();
+  // Chuông đồng: nhiều âm bội lệch nhau, âm cao tắt nhanh, âm trầm ngân lâu
+  const base=backToStudy?660:494;
+  const partials=[[.5,.12,4],[1,.3,3.5],[1.19,.14,2.6],[1.5,.08,2],[2,.14,1.8],[2.74,.09,1.1],[3.76,.05,.7],[5.4,.03,.4]];
+  for(let r=0;r<3;r++){
+    const at=audio.currentTime+.05+r*1.5;
+    partials.forEach(([m,v,len])=>[-1.2,1.2].forEach(detune=>{
+      const o=audio.createOscillator(),g=audio.createGain();
+      o.frequency.value=base*m+detune;
+      g.gain.setValueAtTime(0,at);
+      g.gain.linearRampToValueAtTime(v/2,at+.005);
+      g.gain.exponentialRampToValueAtTime(.0005,at+len);
+      o.connect(g).connect(audio.destination);o.start(at);o.stop(at+len);
+    }));
+  }
 }
 // Hết 50 phút thì tự dừng tính giờ và chuyển sang nghỉ; hết 10 phút thì báo chuông
 function pomoCheck(){
@@ -433,9 +450,12 @@ function pomoCheck(){
       t.done.push([t.since,end]);t.since=null;t.base=elapsed();t.breakUntil=end+10*60000;
       save('studyTimer',t);ring();
     }
-  }else if(t.breakUntil&&Date.now()>=t.breakUntil){delete t.breakUntil;save('studyTimer',t);ring()}
+  }else if(t.breakUntil&&Date.now()>=t.breakUntil){delete t.breakUntil;save('studyTimer',t);ring(true)}
 }
 $('pomo').onclick=()=>{ringReady();t.pomo=!t.pomo;t.base=elapsed();delete t.breakUntil;save('studyTimer',t);render()};
+
+$('testRing').onclick=()=>{ringReady();ring()};
+document.addEventListener('pointerdown',ringReady);
 </script>
 </body>
 </html>
