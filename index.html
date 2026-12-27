@@ -72,6 +72,20 @@ html[data-theme=dark] body{background:linear-gradient(160deg,#1d1a38,#15223a 50%
 html[data-theme=dark] main :is(section,#exam,#notes){background:#232747;box-shadow:none}
 html[data-theme=dark] button,html[data-theme=dark] input,html[data-theme=dark] #count div{background:#2d3158;border-color:#4a4e82}
 html[data-theme=dark] button.main{background:var(--accent);color:#171a33;border-color:var(--accent)}
+@media(max-width:600px){
+main{padding:8px 10px 32px}
+section{padding:14px 12px}
+.plants{height:130px;overflow:hidden;padding-top:0}
+.plants svg{height:150px;width:19%}
+h1{font-size:24px}
+button,input{min-height:44px}
+#tasks input{min-height:0}
+.row input:not([type=date]){flex-basis:100%}
+#count b{font-size:24px}
+td,th{padding:7px 3px;font-size:14px}
+#theme{top:auto;bottom:12px;right:12px}
+main{padding-bottom:72px}
+}
 </style>
 </head>
 <body>
