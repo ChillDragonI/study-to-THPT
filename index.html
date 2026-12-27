@@ -143,6 +143,19 @@ html main #music#music{background:#121a2b;color:#eef2ff;border-color:#263149}
 #vmsg:empty{display:none}
 #vmsg a{color:#93c5fd}
 @media(min-width:800px){main #music{grid-column:2;grid-row:5}}
+html main #music#music{background:#fff0f3;color:var(--ink);border-color:var(--line)}
+#music#music input{background:#fff;color:var(--ink);border-color:#f3c3d0}
+#music#music #screen{background:#fff;border-color:#f3b6c6;color:var(--mute)}
+#vmsg a{color:var(--accent)}
+html[data-theme=dark] main #music#music{background:#121a2b;color:#eef2ff;border-color:#263149}
+html[data-theme=dark] #music#music input{background:#1f283a;color:#eef2ff;border-color:#303b52}
+html[data-theme=dark] #music#music #screen{background:#1f283a;border-color:#38435b;color:#8d9ab5}
+@media(min-width:800px){
+main{grid-template-rows:auto auto auto auto 1fr}
+main #schedule,main #schedule:has(.draw){grid-column:1;grid-row:4/span 2}
+main #notes{grid-column:2;grid-row:4}
+main #music{grid-column:2;grid-row:5}
+}
 </style>
 </head>
 <body>
