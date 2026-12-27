@@ -27,8 +27,8 @@ a{color:var(--accent)}
 body{background:linear-gradient(160deg,#ffeef5,#eef6ff 50%,#effcf4) fixed;min-height:100vh}
 h1{color:var(--accent);text-align:center}
 section{border-radius:20px;box-shadow:0 6px 20px #a590d622}
-section:nth-of-type(2){background:#f4efff}
-section:nth-of-type(3){background:#f0fbf6}
+#timer{background:#f4efff}
+#stats{background:#f0fbf6}
 section:nth-of-type(4){background:#fff2f5}
 button,input{border-radius:999px;border-color:#cfc4ee}
 button{background:#fff}
@@ -51,7 +51,7 @@ input{background:#fff}
 main{max-width:1040px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:16px;align-items:start}
 h1{grid-column:1/-1}
 main section{grid-column:1}
-main section:nth-of-type(3){grid-column:2;grid-row:2/span 2}
+main #stats{grid-column:2;grid-row:2/span 2}
 main #notes{grid-column:2;grid-row:4}
 .plants{max-width:1040px}
 }
@@ -156,6 +156,14 @@ main #schedule,main #schedule:has(.draw){grid-column:1;grid-row:4/span 2}
 main #notes{grid-column:2;grid-row:4}
 main #music{grid-column:2;grid-row:5}
 }
+.col{display:contents}
+@media(max-width:799px){main{display:flex;flex-direction:column}#exam{order:1}#timer{order:2}#stats{order:3}#notes{order:4}#schedule{order:5}#music{order:6}}
+@media(min-width:800px){
+main{grid-template-rows:none}
+main h1{grid-column:1/-1}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+main .col section{margin:0}
+}
 </style>
 </head>
 <body>
@@ -164,14 +172,14 @@ main #music{grid-column:2;grid-row:5}
 <main>
 <h1>Góc học tập</h1>
 
+<div class="col">
 <section id="exam">
   <h2>Còn lại đến kì thi tốt nghiệp THPT</h2>
   <div id="count" role="timer"></div>
   <div class="row"><label for="examDate">Ngày thi</label><input type="date" id="examDate"></div>
   <p class="mute">Mặc định 11/6/2027 (dự kiến), đếm đến 0 giờ ngày thi. Bạn có thể đổi khi có lịch chính thức.</p>
 </section>
-
-<section>
+<section id="timer">
   <div class="row"><button id="pomo" type="button" aria-pressed="false">🍅 Pomodoro 50/10</button><button id="testRing" type="button">🔔 Thử chuông</button></div>
   <p class="mute" id="phase" style="text-align:center;margin:8px 0 0"></p>
   <div id="clock">00:00:00</div>
@@ -180,27 +188,6 @@ main #music{grid-column:2;grid-row:5}
     <button id="pause" disabled>Tạm dừng</button>
     <button id="stop" disabled>Dừng và lưu</button>
   </div>
-</section>
-
-<section>
-  <h2>Thời gian học trong tuần</h2>
-  <div class="row"><button id="prev">Tuần trước</button><span id="range"></span><button id="next">Tuần sau</button></div>
-  <table><thead><tr><th>Ngày</th><th>Thời gian</th><th>Xếp hạng</th></tr></thead><tbody id="days"></tbody></table>
-  <p><strong id="total"></strong></p>
-</section>
-
-<section id="notes">
-  <h2>Ghi chú việc cần làm</h2>
-  <div class="row"><button id="penTask" title="Tô màu ghi chú" aria-label="Tô màu ghi chú">✏️</button><input id="task" placeholder="Ví dụ: làm 1 đề Toán" aria-label="Việc cần làm"><button class="main" id="addTask">Thêm</button></div>
-  <div id="inks" hidden>
-    <button data-h="#ffe600" style="background:#ffe600" aria-label="Tô vàng"></button>
-    <button data-h="#ff9cc2" style="background:#ff9cc2" aria-label="Tô hồng"></button>
-    <button data-h="#93eaa9" style="background:#93eaa9" aria-label="Tô xanh lá"></button>
-    <button data-h="#99d6ff" style="background:#99d6ff" aria-label="Tô xanh dương"></button>
-    <button data-h="erase" title="Gôm" aria-label="Gôm">🧽</button>
-  </div>
-  <ul id="tasks"></ul>
-  <p class="mute" id="progress"></p>
 </section>
 <section id="schedule">
   <h2>Lịch học tuần này</h2>
@@ -219,12 +206,34 @@ main #music{grid-column:2;grid-row:5}
   <div id="board"><img id="preview" alt="Ảnh lịch học tuần này" hidden><canvas id="marks"></canvas></div>
   <p class="mute" id="imgMsg"></p>
 </section>
+</div>
+<div class="col">
+<section id="stats">
+  <h2>Thời gian học trong tuần</h2>
+  <div class="row"><button id="prev">Tuần trước</button><span id="range"></span><button id="next">Tuần sau</button></div>
+  <table><thead><tr><th>Ngày</th><th>Thời gian</th><th>Xếp hạng</th></tr></thead><tbody id="days"></tbody></table>
+  <p><strong id="total"></strong></p>
+</section>
+<section id="notes">
+  <h2>Ghi chú việc cần làm</h2>
+  <div class="row"><button id="penTask" title="Tô màu ghi chú" aria-label="Tô màu ghi chú">✏️</button><input id="task" placeholder="Ví dụ: làm 1 đề Toán" aria-label="Việc cần làm"><button class="main" id="addTask">Thêm</button></div>
+  <div id="inks" hidden>
+    <button data-h="#ffe600" style="background:#ffe600" aria-label="Tô vàng"></button>
+    <button data-h="#ff9cc2" style="background:#ff9cc2" aria-label="Tô hồng"></button>
+    <button data-h="#93eaa9" style="background:#93eaa9" aria-label="Tô xanh lá"></button>
+    <button data-h="#99d6ff" style="background:#99d6ff" aria-label="Tô xanh dương"></button>
+    <button data-h="erase" title="Gôm" aria-label="Gôm">🧽</button>
+  </div>
+  <ul id="tasks"></ul>
+  <p class="mute" id="progress"></p>
+</section>
 <section id="music">
   <h2>🎧 Phát Video YouTube / Lofi</h2>
   <div class="vrow"><input id="vlink" autocomplete="off" placeholder="Dán link YouTube (VD: https://youtu.be/...)" aria-label="Link YouTube"><button id="vplay">Phát Video</button></div>
   <div id="screen"><span>📺</span>Video sẽ hiển thị ở đây</div>
   <p id="vmsg"></p>
 </section>
+</div>
 <section id="backup">
   <h2>Sao lưu và khôi phục</h2>
   <div class="row"><button class="main" id="export">Sao lưu</button><button id="import">Khôi phục</button></div>
